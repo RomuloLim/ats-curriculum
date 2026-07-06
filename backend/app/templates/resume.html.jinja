@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="{{ data.locale }}">
+<head>
+<meta charset="utf-8">
+<title>{{ data.name }}</title>
+<style>
+  @page { size: A4; margin: 1.8cm 2.1cm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Helvetica", "Arial", sans-serif;
+    font-size: 10.3pt;
+    color: #111;
+    line-height: 1.38;
+  }
+  h1.name { font-size: 19pt; margin: 0 0 2pt 0; font-weight: 700; }
+  p.job-title { font-size: 11pt; color: #222; margin: 0 0 6pt 0; }
+  p.contact { font-size: 9.3pt; color: #333; margin: 0 0 12pt 0; }
+  p.contact span.sep { padding: 0 5pt; color: #999; }
+  h2.section {
+    font-size: 11pt;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1px solid #999;
+    margin: 13pt 0 6pt 0;
+    padding-bottom: 2pt;
+    font-weight: 700;
+  }
+  .entry { margin-bottom: 7pt; }
+  .entry-header { display: flex; justify-content: space-between; align-items: baseline; }
+  .entry-title { font-weight: 700; }
+  .entry-date { font-size: 9.3pt; color: #333; white-space: nowrap; }
+  .entry-sub { font-style: italic; color: #333; font-size: 9.6pt; margin: 0; }
+  ul.bullets { margin: 4pt 0 0 15pt; padding: 0; }
+  ul.bullets li { margin-bottom: 2pt; }
+  p.summary-text { margin: 0; }
+  .skill-group { margin-bottom: 3pt; }
+  .skill-group .group-name { font-weight: 700; }
+  .lang-row, .cert-row, .link-row { margin-bottom: 2pt; }
+</style>
+</head>
+<body>
+
+  <h1 class="name">{{ data.name }}</h1>
+  {% if data.title %}<p class="job-title">{{ data.title }}</p>{% endif %}
+
+  {% set contact_items = [] %}
+  {% if data.email %}{% set _ = contact_items.append(data.email) %}{% endif %}
+  {% if data.phone_display %}{% set _ = contact_items.append(data.phone_display) %}{% endif %}
+  {% if data.location %}{% set _ = contact_items.append(data.location) %}{% endif %}
+  {% if data.linkedin_url %}{% set _ = contact_items.append(data.linkedin_url) %}{% endif %}
+  {% if data.github_url %}{% set _ = contact_items.append(data.github_url) %}{% endif %}
+  {% if data.website_url %}{% set _ = contact_items.append(data.website_url) %}{% endif %}
+  {% if contact_items %}
+  <p class="contact">
+    {% for item in contact_items %}<span>{{ item }}</span>{% if not loop.last %}<span class="sep">|</span>{% endif %}{% endfor %}
+  </p>
+  {% endif %}
+
+  {% if data.summary %}
+  <h2 class="section">{{ labels.summary }}</h2>
+  <p class="summary-text">{{ data.summary }}</p>
+  {% endif %}
+
+  {% if data.skills %}
+  <h2 class="section">{{ labels.skills }}</h2>
+  {% for group in data.skills %}
+  <p class="skill-group"><span class="group-name">{{ group.group }}:</span> {{ group.items | join(", ") }}</p>
+  {% endfor %}
+  {% endif %}
+
+  {% if data.experience %}
+  <h2 class="section">{{ labels.experience }}</h2>
+  {% for job in data.experience %}
+  <div class="entry">
+    <div class="entry-header">
+      <span class="entry-title">{{ job.role }} — {{ job.company }}</span>
+      <span class="entry-date">{{ job.date }}{% if job.location %} · {{ job.location }}{% endif %}</span>
+    </div>
+    {% if job.bullets %}
+    <ul class="bullets">
+      {% for b in job.bullets %}<li>{{ b }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if data.projects %}
+  <h2 class="section">{{ labels.projects }}</h2>
+  {% for project in data.projects %}
+  <div class="entry">
+    <div class="entry-header">
+      <span class="entry-title">{{ project.title }}</span>
+      {% if project.date %}<span class="entry-date">{{ project.date }}</span>{% endif %}
+    </div>
+    {% if project.stack %}<p class="entry-sub">{{ project.stack }}</p>{% endif %}
+    {% if project.bullets %}
+    <ul class="bullets">
+      {% for b in project.bullets %}<li>{{ b }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if data.education %}
+  <h2 class="section">{{ labels.education }}</h2>
+  {% for edu in data.education %}
+  <div class="entry">
+    <div class="entry-header">
+      <span class="entry-title">{{ edu.title }}</span>
+      {% if edu.date %}<span class="entry-date">{{ edu.date }}</span>{% endif %}
+    </div>
+    {% if edu.subtitle %}<p class="entry-sub">{{ edu.subtitle }}{% if edu.location %} · {{ edu.location }}{% endif %}</p>{% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if data.certifications %}
+  <h2 class="section">{{ labels.certifications }}</h2>
+  {% for cert in data.certifications %}
+  <p class="cert-row">
+    <span class="entry-title">{{ cert.title }}</span>{% if cert.issuer %} — {{ cert.issuer }}{% endif %}{% if cert.date %} ({{ cert.date }}){% endif %}
+  </p>
+  {% endfor %}
+  {% endif %}
+
+  {% if data.languages %}
+  <h2 class="section">{{ labels.languages }}</h2>
+  {% for lang in data.languages %}
+  <p class="lang-row"><span class="group-name">{{ lang.name }}:</span> {{ lang.level }}{% if lang.note %} — {{ lang.note }}{% endif %}</p>
+  {% endfor %}
+  {% endif %}
+
+  {% if data.links %}
+  <h2 class="section">{{ labels.links }}</h2>
+  {% for link in data.links %}
+  <p class="link-row"><span class="group-name">{{ link.label }}:</span> {{ link.url }}</p>
+  {% endfor %}
+  {% endif %}
+
+</body>
+</html>
